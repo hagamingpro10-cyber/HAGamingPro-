@@ -44,6 +44,11 @@ internal tailrec fun Context?.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+private fun Context.googleWebClientId(): String? {
+    val resourceId = resources.getIdentifier("default_web_client_id", "string", packageName)
+    return if (resourceId == 0) null else getString(resourceId).takeIf(String::isNotBlank)
+}
+
 internal fun isValidEmailAddress(raw: String): Boolean {
     val clean = raw.trim()
     if (clean.length < 5 || !clean.contains("@")) return false
@@ -222,9 +227,7 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.googleWebClientId() ?: run {
         onUnauthenticated()
         return
     }
@@ -269,9 +272,7 @@ fun onGoogleSignInClicked(
         onAuthError("Impossible de lancer Google Sign-In sans Activity.")
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.googleWebClientId() ?: run {
         onAuthError("Configuration Google Sign-In absente (default_web_client_id).")
         return
     }
